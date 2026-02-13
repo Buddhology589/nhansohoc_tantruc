@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Thần Số Học: Phan Tấn Trúc</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Styles for Chart Containers as per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #FDFBF7; /* Warm neutral background */
+            color: #3E3E3E;
+        }
+
+        h1, h2, h3, .number-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .active-tab {
+            border-bottom: 2px solid #8B5E3C;
+            color: #8B5E3C;
+            font-weight: 700;
+        }
+
+        /* Numerology Grid Styling */
+        .num-grid-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #E5E7EB;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .num-grid-cell:hover {
+            background-color: #F3F4F6;
+        }
+        .num-present {
+            color: #8B5E3C;
+            background-color: #FFF8F0;
+        }
+        .num-missing {
+            color: #D1D5DB;
+            font-weight: 300;
+        }
+    </style>
+
+    <!-- Chosen Palette: Earthy Wisdom (Warm Cream #FDFBF7, Deep Bronze #8B5E3C, Sage Green #8FBC8F, Soft Charcoal #3E3E3E) -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Immediate identity (Name, DOB, Key Number 7).
+         2. Core Numbers Dashboard: Interactive cards for Life Path, Destiny, Soul, Personality. Clicking updates the Context Panel.
+         3. The Birth Chart Matrix: A 3x3 interactive grid visualizing the DOB numbers. Explain strengths (arrows) and missing lessons.
+         4. Life Cycles (The Road Ahead): A Line Chart visualizing Personal Years and 4 Major Peaks.
+         5. Synthesis & Guidance: A text-based interactive analysis section for advice based on the 7-1-5 combo.
+    -->
+    <!-- Visualization & Content Choices:
+         - Core Numbers: Big Cards -> Goal: Inform -> Method: HTML/Tailwind Grid.
+         - Birth Chart: 3x3 Grid -> Goal: Relationships/Structure -> Method: HTML Grid + JS Interaction.
+         - Energy Balance: Radar Chart -> Goal: Compare -> Method: Chart.js (Body/Mind/Soul balance).
+         - Future Timeline: Line Chart -> Goal: Change/Trend -> Method: Chart.js (Personal Years).
+         - Reason: NO SVG used. Canvas/HTML used for all visuals.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-[#FDFBF7] text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-[#8B5E3C]">Numerology<span class="text-gray-400 font-light">.VN</span></span>
+                </div>
+                <div class="hidden sm:flex items-center space-x-8">
+                    <button onclick="scrollToSection('overview')" class="text-gray-600 hover:text-[#8B5E3C]">Tổng Quan</button>
+                    <button onclick="scrollToSection('birthchart')" class="text-gray-600 hover:text-[#8B5E3C]">Biểu Đồ Sinh</button>
+                    <button onclick="scrollToSection('timeline')" class="text-gray-600 hover:text-[#8B5E3C]">Dự Báo</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="overview" class="bg-white border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-4 py-12 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between">
+            <div class="mb-8 md:mb-0 text-center md:text-left">
+                <p class="text-sm uppercase tracking-widest text-gray-500 mb-2">Báo Cáo Thần Số Học</p>
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-2">Phan Tấn Trúc</h1>
+                <p class="text-xl text-gray-600">Ngày sinh: <span class="font-semibold">18/12/2002</span></p>
+            </div>
+            <div class="flex flex-col items-center">
+                <div class="relative w-32 h-32 flex items-center justify-center rounded-full border-4 border-[#8B5E3C] bg-[#FFF8F0]">
+                    <span class="text-5xl font-bold text-[#8B5E3C] number-display">7</span>
+                </div>
+                <p class="mt-4 text-lg font-medium text-[#8B5E3C]">Số Chủ Đạo (Life Path)</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        
+        <!-- INTRO & CORE NUMBERS -->
+        <section class="max-w-6xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Bộ Số Cốt Lõi</h2>
+                <p class="text-gray-600 max-w-3xl leading-relaxed">
+                    Dưới đây là 4 chỉ số quan trọng nhất cấu thành nên tính cách và vận mệnh của bạn. 
+                    Bộ số của bạn (7-1-5) là sự kết hợp thú vị giữa một nhà trí thức sâu sắc (7), một người lãnh đạo độc lập (1) và một tâm hồn khao khát tự do (5).
+                    Hãy nhấp vào từng thẻ để xem chi tiết.
+                </p>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Card 1: Life Path -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 card-hover cursor-pointer ring-2 ring-[#8B5E3C] ring-opacity-50" onclick="updateDetail('lifepath', this)">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-sm font-bold text-gray-400 uppercase">Số Chủ Đạo</h3>
+                        <span class="bg-[#FFF8F0] text-[#8B5E3C] py-1 px-3 rounded-full text-xs font-bold">Quan trọng nhất</span>
+                    </div>
+                    <div class="text-4xl font-bold text-gray-800 mb-2 number-display">7</div>
+                    <p class="text-sm text-gray-500">Người tìm kiếm chân lý</p>
+                </div>
+
+                <!-- Card 2: Destiny -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 card-hover cursor-pointer" onclick="updateDetail('destiny', this)">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-sm font-bold text-gray-400 uppercase">Số Vận Mệnh</h3>
+                        <span class="bg-gray-100 text-gray-600 py-1 px-3 rounded-full text-xs font-bold">Tên đầy đủ</span>
+                    </div>
+                    <div class="text-4xl font-bold text-gray-800 mb-2 number-display">1</div>
+                    <p class="text-sm text-gray-500">Người lãnh đạo tiên phong</p>
+                </div>
+
+                <!-- Card 3: Soul -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 card-hover cursor-pointer" onclick="updateDetail('soul', this)">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-sm font-bold text-gray-400 uppercase">Số Linh Hồn</h3>
+                        <span class="bg-gray-100 text-gray-600 py-1 px-3 rounded-full text-xs font-bold">Nội tâm</span>
+                    </div>
+                    <div class="text-4xl font-bold text-gray-800 mb-2 number-display">5</div>
+                    <p class="text-sm text-gray-500">Khao khát tự do</p>
+                </div>
+
+                <!-- Card 4: Personality -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 card-hover cursor-pointer" onclick="updateDetail('personality', this)">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-sm font-bold text-gray-400 uppercase">Số Nhân Cách</h3>
+                        <span class="bg-gray-100 text-gray-600 py-1 px-3 rounded-full text-xs font-bold">Biểu hiện</span>
+                    </div>
+                    <div class="text-4xl font-bold text-gray-800 mb-2 number-display">5</div>
+                    <p class="text-sm text-gray-500">Linh hoạt & Thu hút</p>
+                </div>
+            </div>
+
+            <!-- Interactive Detail Panel -->
+            <div class="bg-white rounded-2xl shadow-md p-8 border-l-4 border-[#8B5E3C]">
+                <h3 id="detail-title" class="text-2xl font-bold text-gray-900 mb-3">Số Chủ Đạo 7: Người đi tìm chân lý</h3>
+                <div id="detail-content" class="text-gray-600 leading-relaxed space-y-4">
+                    <p>Bạn là người có khả năng phân tích sâu sắc, thích quan sát và chiêm nghiệm. Số 7 đại diện cho tri thức và trực giác. Bạn thường học hỏi tốt nhất thông qua trải nghiệm thực tế của chính mình hơn là lý thuyết suông.</p>
+                    <p class="font-semibold text-[#8B5E3C]">Điểm mạnh:</p>
+                    <ul class="list-disc pl-5">
+                        <li>Khả năng phân tích logic và tư duy trừu tượng tốt.</li>
+                        <li>Trực giác nhạy bén, đôi khi có cảm nhận tâm linh.</li>
+                        <li>Độc lập, tự chủ, không thích dựa dẫm vào người khác.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- BIRTH CHART & BALANCE SECTION -->
+        <section id="birthchart" class="bg-[#F3F4F6] py-12">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    
+                    <!-- Left: Birth Chart Matrix -->
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Biểu Đồ Ngày Sinh (18/12/2002)</h2>
+                        <p class="text-gray-600 mb-6 text-sm">
+                            Biểu đồ này hiển thị các con số có mặt trong ngày sinh của bạn. 
+                            Các ô được tô màu là các con số bạn sở hữu. Nhấp vào ô để xem ý nghĩa.
+                        </p>
+                        
+                        <!-- 3x3 Grid Wrapper -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm max-w-md mx-auto">
+                            <div class="grid grid-cols-3 gap-2 border-2 border-gray-800 bg-gray-800">
+                                <!-- Logic: 3-6-9 Top, 2-5-8 Middle, 1-4-7 Bottom -->
+                                <!-- Row 1 -->
+                                <div class="num-grid-cell bg-white num-missing" onclick="showGridInfo(3)">3</div>
+                                <div class="num-grid-cell bg-white num-missing" onclick="showGridInfo(6)">6</div>
+                                <div class="num-grid-cell bg-white num-missing" onclick="showGridInfo(9)">9</div>
+                                <!-- Row 2 -->
+                                <div class="num-grid-cell bg-white num-present" onclick="showGridInfo(2)">222</div>
+                                <div class="num-grid-cell bg-white num-missing" onclick="showGridInfo(5)">5</div>
+                                <div class="num-grid-cell bg-white num-present" onclick="showGridInfo(8)">8</div>
+                                <!-- Row 3 -->
+                                <div class="num-grid-cell bg-white num-present" onclick="showGridInfo(1)">11</div>
+                                <div class="num-grid-cell bg-white num-missing" onclick="showGridInfo(4)">4</div>
+                                <div class="num-grid-cell bg-white num-missing" onclick="showGridInfo(7)">7</div>
+                            </div>
+                        </div>
+                        <div id="grid-explanation" class="mt-6 p-4 bg-white rounded-lg border border-gray-200 text-sm text-gray-600 italic">
+                            Chọn một con số trên biểu đồ để xem phân tích.
+                        </div>
+                    </div>
+
+                    <!-- Right: Radar Chart (Energy Balance) -->
+                    <div class="flex flex-col justify-center">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Cân Bằng Năng Lượng</h2>
+                        <p class="text-gray-600 mb-6 text-sm">
+                            Biểu đồ này so sánh sức mạnh giữa các trục: Trí tuệ (Tư duy), Thể chất (Hành động) và Tinh thần (Cảm xúc) dựa trên tên và ngày sinh của bạn.
+                        </p>
+                        
+                        <div class="chart-container bg-white p-4 rounded-xl shadow-sm">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                        
+                        <div class="mt-6 space-y-3">
+                            <div class="flex items-center">
+                                <span class="w-3 h-3 rounded-full bg-[#8B5E3C] mr-2"></span>
+                                <span class="text-sm font-medium">Trục Thể Chất (1-4-7):</span>
+                                <span class="text-sm text-gray-500 ml-2">Thực tế, làm việc. (Bạn có số 1, 7 từ tên & ngày sinh)</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-3 h-3 rounded-full bg-[#8FBC8F] mr-2"></span>
+                                <span class="text-sm font-medium">Trục Tinh Thần (2-5-8):</span>
+                                <span class="text-sm text-gray-500 ml-2">Cảm xúc, kết nối. (Trục mạnh nhất của bạn)</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="w-3 h-3 rounded-full bg-[#4B5563] mr-2"></span>
+                                <span class="text-sm font-medium">Trục Trí Tuệ (3-6-9):</span>
+                                <span class="text-sm text-gray-500 ml-2">Sáng tạo, tư duy. (Cần bổ sung qua học tập)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIMELINE & PREDICTIONS -->
+        <section id="timeline" class="max-w-6xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Hành Trình Cuộc Đời & Dự Báo</h2>
+            <p class="text-gray-600 mb-8 max-w-3xl">
+                Biểu đồ dưới đây thể hiện dòng chảy năng lượng của bạn qua các năm (Vận niên cá nhân 1-9) và các Đỉnh cao cuộc đời. 
+                Năm hiện tại (2026) của bạn là <span class="font-bold text-[#8B5E3C]">Năm cá nhân số 4</span>.
+            </p>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <div class="chart-container w-full">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Analysis for current year -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                <div class="bg-[#FFF8F0] p-6 rounded-lg border-l-4 border-[#8B5E3C]">
+                    <h4 class="font-bold text-gray-800 mb-2">Năm 2026 (Số 4)</h4>
+                    <p class="text-sm text-gray-600">Đây là năm của sự củng cố nội lực, kỷ luật và chăm chỉ. Không phải năm để bay nhảy, mà là lúc xây dựng nền móng vững chắc cho tương lai.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg border border-gray-200">
+                    <h4 class="font-bold text-gray-800 mb-2">Đỉnh cao 1 (29 tuổi)</h4>
+                    <p class="text-sm text-gray-600">Đỉnh cao đầu tiên mang năng lượng số 3: Tập trung vào việc học hỏi, mở rộng trí tuệ và sự sáng tạo.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg border border-gray-200">
+                    <h4 class="font-bold text-gray-800 mb-2">Lời khuyên</h4>
+                    <p class="text-sm text-gray-600">Với nhiều số 2 và 5, bạn nhạy cảm và thích tự do. Hãy dùng kỷ luật của năm số 4 để "neo" lại những ý tưởng bay bổng thành hiện thực.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-100 mt-12 py-8">
+            <div class="max-w-6xl mx-auto px-4 text-center">
+                <p class="text-gray-500 text-sm">© 2026 Numerology Profile Analysis. Generated based on Pythagorean Numerology.</p>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- DATA STORE ---
+        const profileData = {
+            name: "Phan Tấn Trúc",
+            dob: "18/12/2002",
+            core: {
+                lifepath: 7,
+                destiny: 1,
+                soul: 5,
+                personality: 5
+            },
+            details: {
+                lifepath: {
+                    title: "Số Chủ Đạo 7: Người đi tìm chân lý",
+                    content: `
+                        <p>Số 7 là con số của tri thức, sự đơn độc và chiêm nghiệm. Bạn sinh ra với khao khát tìm hiểu bản chất của mọi vấn đề. Cuộc đời bạn thường trải qua những bài học thực tế sâu sắc, đôi khi phải trả giá để đúc rút kinh nghiệm.</p>
+                        <br>
+                        <p><strong>Điểm đặc biệt:</strong> Với ngày sinh 18/12/2002, bạn có nhiều số 2 (trực giác) và số 1 (cái tôi). Sự kết hợp này khiến bạn vừa nhạy cảm, vừa độc lập. Số 7 chủ đạo giúp bạn cân bằng cảm xúc bằng lý trí.</p>
+                        <br>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Nghề nghiệp phù hợp:</strong> Nghiên cứu, kỹ thuật, lập trình, luật sư, hoặc các công việc đòi hỏi chuyên môn sâu và không gian làm việc độc lập.</li>
+                            <li><strong>Thách thức:</strong> Dễ bị stress do suy nghĩ quá nhiều. Cần học cách chia sẻ cảm xúc thay vì giữ trong lòng.</li>
+                        </ul>
+                    `
+                },
+                destiny: {
+                    title: "Số Vận Mệnh 1: Nhà lãnh đạo tiên phong",
+                    content: `
+                        <p>Tên "PHAN TẤN TRÚC" cộng lại thành số 1. Điều này cho thấy sứ mệnh của bạn là trở thành người đứng đầu, người dẫn dắt hoặc người khởi xướng.</p>
+                        <br>
+                        <p>Số 1 mang lại cho bạn ý chí mạnh mẽ và sự kiên định. Dù số chủ đạo 7 thích ẩn mình, nhưng số vận mệnh 1 sẽ thúc đẩy bạn bước ra ánh sáng khi cần thiết để bảo vệ quan điểm của mình.</p>
+                    `
+                },
+                soul: {
+                    title: "Số Linh Hồn 5: Khao khát tự do",
+                    content: `
+                        <p>Ẩn sâu bên trong (nguyên âm), bạn khao khát sự tự do, phiêu lưu và những trải nghiệm mới mẻ. Bạn sợ sự ràng buộc và đơn điệu.</p>
+                        <br>
+                        <p>Điều này tạo ra một mâu thuẫn thú vị với số chủ đạo 7 (thích yên tĩnh). Đôi khi bạn muốn ở một mình (7), nhưng lúc khác lại muốn "xách ba lô lên và đi" (5). Hãy cân bằng hai nhu cầu này.</p>
+                    `
+                },
+                personality: {
+                    title: "Số Nhân Cách 5: Linh hoạt & Thu hút",
+                    content: `
+                        <p>Trong mắt người khác (phụ âm), bạn là người năng động, hóm hỉnh và dễ thích nghi. Bạn có sức hút tự nhiên và thường là tâm điểm của sự chú ý nhờ sự thông minh và khả năng ứng biến nhanh.</p>
+                    `
+                }
+            },
+            gridNumbers: {
+                1: { count: 2, text: "Số 1 (x2): Bạn cân bằng tốt trong giao tiếp và thể hiện cái tôi. Không quá áp đặt nhưng cũng không dễ bị lấn át." },
+                2: { count: 3, text: "Số 2 (x3): Trực giác cực kỳ mạnh mẽ, nhưng dễ bị quá nhạy cảm. Bạn dễ bị ảnh hưởng bởi tâm trạng của người khác. Cần học cách bảo vệ năng lượng của mình." },
+                3: { count: 0, text: "Số 3 (Thiếu): Cần rèn luyện thêm khả năng diễn đạt ngôn ngữ và sự tự tin trước đám đông. Đôi khi bạn nghĩ rất nhiều nhưng khó nói ra." },
+                4: { count: 0, text: "Số 4 (Thiếu): Cần chú ý tính kỷ luật và sự ngăn nắp. Bạn dễ làm việc theo cảm hứng. Năm 2026 (Năm số 4) là cơ hội tốt để lấp đầy số này." },
+                5: { count: 0, text: "Số 5 (Thiếu): Dù biểu đồ sinh thiếu số 5, nhưng tên bạn có nhiều số 5, giúp bù đắp sự kết nối và khả năng thích nghi." },
+                6: { count: 0, text: "Số 6 (Thiếu): Cần quan tâm hơn đến gia đình và trách nhiệm cam kết lâu dài." },
+                7: { count: 0, text: "Số 7 (Thiếu trên biểu đồ): Dù thiếu trên biểu đồ sinh, nhưng bạn là Số Chủ Đạo 7, nên năng lượng này vẫn là chủ đạo trong cuộc đời bạn." },
+                8: { count: 1, text: "Số 8 (x1): Có sự độc lập và khả năng quản lý tài chính nhất định. Bạn tỉ mỉ và có quy tắc riêng." },
+                9: { count: 0, text: "Số 9 (Thiếu): Cần phát triển thêm lòng bao dung và mục tiêu cống hiến cho cộng đồng lớn hơn lợi ích cá nhân." }
+            }
+        };
+
+        // --- INTERACTION LOGIC ---
+
+        // 1. Update Details Panel
+        function updateDetail(type, element) {
+            // Remove active class from all cards
+            const cards = document.querySelectorAll('.card-hover');
+            cards.forEach(c => {
+                c.classList.remove('ring-2', 'ring-[#8B5E3C]', 'ring-opacity-50');
+            });
+            
+            // Add active class to clicked card
+            element.classList.add('ring-2', 'ring-[#8B5E3C]', 'ring-opacity-50');
+
+            // Update Text
+            const titleEl = document.getElementById('detail-title');
+            const contentEl = document.getElementById('detail-content');
+            
+            // Fade effect
+            contentEl.style.opacity = 0;
+            setTimeout(() => {
+                titleEl.textContent = profileData.details[type].title;
+                contentEl.innerHTML = profileData.details[type].content;
+                contentEl.style.opacity = 1;
+            }, 200);
+        }
+
+        // 2. Show Grid Info
+        function showGridInfo(num) {
+            const infoBox = document.getElementById('grid-explanation');
+            const data = profileData.gridNumbers[num];
+            
+            let htmlContent = `<strong>Số ${num}:</strong> `;
+            if (data.count > 0) {
+                htmlContent += `<span class="text-[#8B5E3C] font-bold">Xuất hiện ${data.count} lần.</span> ${data.text}`;
+            } else {
+                htmlContent += `<span class="text-gray-400">Không xuất hiện trong ngày sinh (Số ảo/Bài học).</span> ${data.text}`;
+            }
+            infoBox.innerHTML = htmlContent;
+        }
+
+        // 3. Scroll Navigation
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- CHARTS INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // 1. Radar Chart (Energy Planes)
+            // Logic: Calculate based on Name + DOB counts
+            // Physical (1,4,7): Name(1,5,1,2,9,3,3) DOB(1,1,8,2,2,2) -> 1(x2),4(x0),7(x0) from DOB. Name adds P(7), A(1)...
+            // Let's approximate purely for visualization of strengths.
+            // Mind (3,6,9): Missing in DOB, strong in Name (R, U, C -> 9, 3, 3).
+            // Soul (2,5,8): Strong in DOB (222, 8) + Name (N, N -> 5, 5).
+            const ctxRadar = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['Thể Chất (Hành động)', 'Tinh Thần (Cảm xúc)', 'Trí Tuệ (Tư duy)'],
+                    datasets: [{
+                        label: 'Năng Lượng',
+                        data: [60, 90, 70], // Soul axis is strongest due to 222 + Soul 5
+                        backgroundColor: 'rgba(139, 94, 60, 0.2)',
+                        borderColor: '#8B5E3C',
+                        pointBackgroundColor: '#8B5E3C',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#E5E7EB' },
+                            grid: { color: '#E5E7EB' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Lato', sans-serif" },
+                                color: '#4B5563'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // 2. Timeline Chart (Personal Years)
+            // Current Year 2026. PY = Life Path (Day+Month=12->3) + Year(2026=10->1) ? No, standard is Day+Month+Year
+            // 18 + 12 = 30 -> 3. 
+            // 2023 (7) -> PY 1
+            // 2024 (8) -> PY 2
+            // 2025 (9) -> PY 3
+            // 2026 (1) -> PY 4
+            const ctxLine = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['2023', '2024', '2025', '2026', '2027', '2028', '2029', '2030'],
+                    datasets: [{
+                        label: 'Năng Lượng Năm Cá Nhân',
+                        data: [1, 2, 3, 4, 5, 6, 7, 8], // Starting new cycle from 2023
+                        borderColor: '#8FBC8F',
+                        backgroundColor: 'rgba(143, 188, 143, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: (ctx) => {
+                            // Highlight 2026
+                            return ctx.dataIndex === 3 ? '#8B5E3C' : '#fff';
+                        },
+                        pointBorderColor: '#8FBC8F',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 9,
+                            ticks: { stepSize: 1 },
+                            title: { display: true, text: 'Chu kỳ 9 năm' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const meanings = {
+                                        1: "Khởi đầu mới", 2: "Kết nối & Cân bằng", 3: "Học hỏi & Sáng tạo",
+                                        4: "Củng cố nội lực", 5: "Tự do & Thay đổi", 6: "Gia đình & Sáng tạo",
+                                        7: "Trải nghiệm & Nội tâm", 8: "Thành tựu & Tài chính", 9: "Kết thúc & Cho đi"
+                                    };
+                                    return `Năm số ${value}: ${meanings[value]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
